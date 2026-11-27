@@ -1,25 +1,50 @@
-"""One Word From Your Ex -- make.fun entry.
+"""Practice, the one word an ex would use.
 
-Writes exactly one word, the word an ex would use to describe
-the entrant, to /output/entry.txt. Deterministic: no network,
-no randomness, no wall-clock, no environment secrets.
+The entry program for the make.fun bounty "One Word From Your Ex".
+It puts a single word in the output file, nothing else. The word
+is Practice: you were just practice, for the next one. That is
+why it stings. It is short, it needs no explanation, and anyone
+who has been through a breakup has heard a version of it.
+
+The program is fixed. It does not read the network, it does not
+roll dice, it does not look at the clock, and it keeps no secrets.
+Run it twice and you get the same file twice.
 """
 
 import os
+from pathlib import Path
 
-WORD = "Practice"
+EX_WORD: str = "Practice"
+MAX_WORD_LEN: int = 24
 
 
-def main():
-    # Gate in the kit: entry.txt must be UTF-8 text of 1 to 24
-    # characters, not only white space. Fail loudly here rather
-    # than submitting an invalid word.
-    if not 1 <= len(WORD) <= 24 or not WORD.strip():
-        raise ValueError("WORD must be 1 to 24 non-whitespace characters")
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(output_dir, exist_ok=True)
-    with open(os.path.join(output_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(WORD)
+def choose_word() -> str:
+    """Return the word this entry submits."""
+    return EX_WORD
+
+
+def write_entry(word: str) -> Path:
+    """Write one word to entry.txt and return the file path."""
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / "entry.txt"
+    target.write_text(word, encoding="utf-8")
+    return target
+
+
+def check_word(word: str) -> str:
+    """Keep only a word the kit gate accepts, else fail loudly."""
+    if not word or not word.strip():
+        raise ValueError("entry word must not be blank")
+    if len(word) > MAX_WORD_LEN:
+        raise ValueError("entry word must be at most 24 characters")
+    return word
+
+
+def main() -> None:
+    """Run the entry: pick the word, check it, write it out."""
+    word = check_word(choose_word())
+    write_entry(word)
 
 
 if __name__ == "__main__":
